@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Lacak Lokasi - Dengan Izin</title>
+<style>
+  body { font-family: Arial; text-align:center; padding:50px; background:#f0f0f0; }
+  .card { background:white; padding:30px; border-radius:12px; max-width:400px; margin:auto; box-shadow:0 4px 10px rgba(0,0,0,0.1); }
+  button { background:#25D366; color:white; border:none; padding:12px 24px; border-radius:8px; font-size:16px; cursor:pointer; }
+  #map { width:100%; height:300px; margin-top:20px; border-radius:8px; }
+</style>
+</head>
+<body>
+
+<div class="card" id="form">
+  <h2>📍 Bagikan Lokasi Kamu</h2>
+  <p>Klik tombol di bawah untuk membagikan lokasi kamu ke Admin</p>
+  <button onclick="getLocation()">Izinkan & Kirim Lokasi</button>
+  <p id="status"></p>
+</div>
+
+<div class="card" id="admin" style="display:none;">
+  <h2>Dashboard Admin</h2>
+  <div id="map"></div>
+  <p id="coords"></p>
+</div>
+
+<script>
+let lat, lon;
+
+function getLocation() {
+  document.getElementById("status").innerText = "Meminta izin lokasi...";
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(showPosition, showError);
+  } else { 
+    document.getElementById("status").innerText = "Browser tidak support GPS";
+  }
+}
+
+function showPosition(position) {
+  lat = position.coords.latitude;
+  lon = position.coords.longitude;
+  document.getElementById("status").innerText = "Lokasi terkirim! Lat: " + lat + ", Lon: " + lon;
+  
+  // Kirim ke server kamu. Sementara kita tampilkan di dashboard
+  localStorage.setItem("lokasi", JSON.stringify({lat, lon, waktu: new Date()}));
+  loadAdmin();
+}
+
+function showError(error) {
+  document.getElementById("status").innerText = "Gagal: " + error.message;
+}
+
+function loadAdmin() {
+  document.getElementById("form").style.display = "none";
+  document.getElementById("admin").style.display = "block";
+  let data = JSON.parse(localStorage.getItem("lokasi"));
+  document.getElementById("coords").innerText = `Lat: ${data.lat} | Lon: ${data.lon} | Waktu: ${data.waktu}`;
+  
+  // Tampilkan di Google Maps
+  let mapFrame = `<iframe id="map" src="https://maps.google.com/maps?q=${data.lat},${data.lon}&z=15&output=embed"></iframe>`;
+  document.getElementById("map").outerHTML = mapFrame;
+}
+</script>
+
+</body>
+  </html>
